@@ -794,7 +794,16 @@ async function apriImpostazioni() {
   main.innerHTML = '<p class="muted" style="margin-top:4px">Valgono per tutti gli eventi. Nei testi, {TITOLO} diventa il nome dell\'evento.</p>' +
     gruppi.map(g => `<div class="sez">${esc(g.nome)}</div><div class="card">${g.campi.map(campo).join('')}</div>`).join('') +
     `<button class="btn" id="imp-salva">Salva</button>
-    <p class="muted">Per vedere come escono le mail: apri un evento → Conti → Mandami le mail di prova.</p>`;
+    <p class="muted">Per vedere come escono le mail: apri un evento → Conti → Manda le mail di prova.</p>
+    <div class="sez">Colori dei moduli Google</div>
+    <div class="card"><div class="muted">Google non lascia cambiare i colori del modulo da qui. I moduli dei nuovi eventi
+        copiano il “Modello modulo iscrizioni”: aprilo, tocca l'icona della tavolozza in alto e scegli colore, font e immagine di intestazione.
+        Cambia solo l'aspetto, non le impostazioni.</div>
+      <div id="modello-link" class="muted" style="margin-top:8px">Preparo il link…</div></div>`;
+  call('linkModelloModulo').then(url => {
+    const el = $('#modello-link');
+    if (el) el.outerHTML = `<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener">Apri il modulo modello</a>`;
+  }).catch(e => { const el = $('#modello-link'); if (el) el.textContent = errMsg(e); });
 }
 async function salvaImpostazioni() {
   // manda solo quello che è cambiato: il resto continua a seguire il CONFIG dello script
