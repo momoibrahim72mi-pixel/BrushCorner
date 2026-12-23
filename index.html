@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BrushCorner</title>
+<title>Conti eventi</title>
 <meta name="theme-color" content="#7f2a2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BrushCorner">
+<meta name="apple-mobile-web-app-title" content="Conti eventi">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -140,7 +140,7 @@
 <body>
 <header>
   <button id="back" hidden>‹ Eventi</button>
-  <h1 id="title">BrushCorner</h1>
+  <h1 id="title">Conti eventi</h1>
   <button id="reload" aria-label="Aggiorna">↻</button>
 </header>
 <main id="main"><div class="spin">Caricamento…</div></main>
@@ -200,7 +200,7 @@ function memo(k, v) {
 async function apriEventi() {
   if (S.ricarica) return location.reload();
   S.view = 'eventi'; S.ev = null;
-  $('#back').hidden = true; $('#title').textContent = 'BrushCorner';
+  $('#back').hidden = true; $('#title').textContent = 'Conti eventi';
   $('#fab').hidden = false; $('#fab').textContent = '+ Nuovo evento';
   main.innerHTML = '<div class="spin">Caricamento…</div>';
   const turno = ++S.turno;
@@ -917,10 +917,39 @@ document.addEventListener('focusin', ev => {
   document.querySelectorAll('.q').forEach(el => el.classList.toggle('on', Number(el.dataset.qbox) === i));
 });
 
+// ---------- Tasto indietro del telefono ----------
+// In cima alla cronologia c'è sempre una voce "guardia": il tasto (o il gesto) indietro la toglie
+// e qui si torna alla schermata precedente dell'app invece di uscire. Dalla lista eventi serve
+// premerlo due volte. La guardia si mette solo dopo un tocco, perché Chrome salta le voci
+// aggiunte da una pagina mai toccata.
+let uscitaT = null;
+function armaGuardia() {
+  if (!(history.state && history.state.guardia)) history.pushState({ guardia: 1 }, '');
+}
+function indietroNellApp() {
+  if (S.view === 'login') return false;
+  if (S.view === 'eventi') return false;
+  if (S.view === 'evento' && (S.persona != null || S.aperta != null)) {
+    S.persona = null; S.aperta = null; S.focusCerca = false; disegnaEvento(); return true;
+  }
+  S.view === 'dettagli' && S.ev ? apriEvento(S.ev.nome) : apriEventi();
+  return true;
+}
+window.addEventListener('popstate', () => {
+  if (indietroNellApp()) return armaGuardia();
+  if (S.view !== 'eventi') return; // login: si esce subito
+  // lista eventi: il prossimo indietro chiude l'app; se non arriva, la guardia si rimette
+  toast('Premi di nuovo indietro per uscire');
+  clearTimeout(uscitaT);
+  uscitaT = setTimeout(armaGuardia, 2500);
+});
+document.addEventListener('click', armaGuardia, true);
+document.addEventListener('touchend', armaGuardia, true);
+
 // ---------- Accesso ----------
 function apriLogin(msg) {
   S.view = 'login'; S.turno++;
-  $('#back').hidden = true; $('#fab').hidden = true; $('#title').textContent = 'BrushCorner';
+  $('#back').hidden = true; $('#fab').hidden = true; $('#title').textContent = 'Conti eventi';
   main.innerHTML = `<div class="login">
     <img src="icona-192.png" alt="">
     <h2>Benvenuto</h2>
